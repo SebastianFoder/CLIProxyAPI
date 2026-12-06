@@ -180,6 +180,7 @@ retain the corresponding business operation's fields.
 | `/observability/usage/api-keys` | GET | Get API-key usage. |
 | `/observability/usage/queue` | GET | Get queued usage events. |
 | `/observability/usage/models` | GET | Get local cumulative model usage by provider, model, and reasoning effort. |
+| `/observability/usage/quota-history` | GET | Get seven days of quota snapshots and the credential indices sampled by this proxy. |
 | `/credentials` | GET, POST, DELETE | List, upload, or delete credential files. |
 | `/credentials/models` | GET | Get credential models. |
 | `/credentials/download` | GET | Download a credential file. |

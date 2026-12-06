@@ -382,6 +382,10 @@ func (s *Server) Start() error {
 	s.muxHTTPListener = httpListener
 	s.listenerMu.Unlock()
 
+	quotaCtx, cancelQuota := context.WithCancel(context.Background())
+	defer cancelQuota()
+	go s.runQuotaSampler(quotaCtx)
+
 	httpErrCh := make(chan error, 1)
 	acceptErrCh := make(chan error, 1)
 

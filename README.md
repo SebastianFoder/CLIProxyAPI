@@ -177,6 +177,8 @@ Open **Model usage** from the management panel, or go to `/management/usage` on 
 
 The proxy stores local totals in `model-usage.db` under `auth-dir`. Collection starts when the setting is enabled and covers that proxy instance. Cost estimates cover supported OpenAI, Anthropic, and Google models. Token usage still appears when a rate is unavailable.
 
+With usage statistics and management enabled, the proxy also saves seven days of Claude and Codex OAuth quota readings in that database. It polls their account usage endpoints every 15 minutes while running. The patched CPAMC Quota Management page reads those snapshots and samples other supported quotas while the page is visible.
+
 For request history and more analytics, see:
 
 ### [CPA Usage Keeper](https://github.com/Willxup/cpa-usage-keeper)

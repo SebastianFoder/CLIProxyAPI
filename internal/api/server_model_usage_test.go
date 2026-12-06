@@ -51,8 +51,11 @@ func TestManagementModelUsage(t *testing.T) {
 		return response
 	}
 	const modelsPath = "/v8/management/observability/usage/models"
+	const quotaHistoryPath = "/v8/management/observability/usage/quota-history"
 	const managementKey = "test-management-key"
 	request(modelsPath, "", http.StatusUnauthorized)
+	request(quotaHistoryPath, "", http.StatusUnauthorized)
+	request(quotaHistoryPath, managementKey, http.StatusOK)
 	if body := request("/management.html", "", http.StatusOK).Body.String(); !strings.Contains(body, `href="/management/usage"`) {
 		t.Fatalf("model usage link missing from panel: %s", body)
 	}

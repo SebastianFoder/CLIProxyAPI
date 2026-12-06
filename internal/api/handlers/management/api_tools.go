@@ -210,11 +210,7 @@ func (h *Handler) APICall(c *gin.Context) {
 		req.Host = hostOverride
 	}
 
-	httpClient := &http.Client{
-		Timeout: defaultAPICallTimeout,
-	}
-	httpClient.Transport = h.apiCallTransport(auth, requestProxyURL)
-
+	httpClient := h.newAPICallClient(auth, requestProxyURL)
 	resp, errDo := httpClient.Do(req)
 	if errDo != nil {
 		log.WithError(errDo).Debug("management APICall request failed")
@@ -866,6 +862,13 @@ func (h *Handler) apiCallTransport(auth *coreauth.Auth, requestProxyURL string) 
 	}
 
 	return directAPICallTransport()
+}
+
+func (h *Handler) newAPICallClient(auth *coreauth.Auth, requestProxyURL string) *http.Client {
+	return &http.Client{
+		Timeout:   defaultAPICallTimeout,
+		Transport: h.apiCallTransport(auth, requestProxyURL),
+	}
 }
 
 func directAPICallTransport() http.RoundTripper {
