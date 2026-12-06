@@ -173,7 +173,11 @@ see [MANAGEMENT_API.md](https://help.router-for.me/management/api)
 
 ## Usage Statistics
 
-Since v6.10.0, CLIProxyAPI and [CPAMC](https://github.com/router-for-me/Cli-Proxy-API-Management-Center) no longer ship built-in usage statistics. If you need usage statistics, use:
+Open **Model usage** from the management panel, or go to `/management/usage` on your proxy. Enable `observability.usage.usage-statistics-enabled` in your v8 config to record new requests. The page ranks models by requests, tokens, or estimated standard API cost in USD, with a breakdown by reasoning effort when reported.
+
+The proxy stores local totals in `model-usage.db` under `auth-dir`. Collection starts when the setting is enabled and covers that proxy instance. Cost estimates cover supported OpenAI, Anthropic, and Google models. Token usage still appears when a rate is unavailable.
+
+For request history and more analytics, see:
 
 ### [CPA Usage Keeper](https://github.com/Willxup/cpa-usage-keeper)
 

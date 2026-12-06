@@ -336,5 +336,9 @@ func (s *Server) serveManagementControlPanel(c *gin.Context) {
 		}
 	}
 
-	c.File(filePath)
+	if !s.managementRoutesEnabled.Load() {
+		c.File(filePath)
+		return
+	}
+	s.serveManagementPanelWithUsageLink(c, filePath)
 }

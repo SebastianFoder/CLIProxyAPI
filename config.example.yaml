@@ -1452,7 +1452,7 @@ observability:
     request-log: false
 
   usage:
-    # When false, disable in-memory usage statistics aggregation
+    # Enable local model usage totals and the management usage queue.
     usage-statistics-enabled: false
 
     # How long (in seconds) usage queue items are retained in memory for the Management API.

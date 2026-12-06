@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model usage · CLIProxyAPI</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 15px/1.5 "Geist", system-ui, sans-serif;
+      --surface: light-dark(#fff, #151d2b);
+      --text: light-dark(#152039, #eef2fb);
+      --muted: light-dark(#53627b, #aab8cf);
+      --border: light-dark(#dce3ec, #323f54);
+      --accent: light-dark(#254ca3, #a9c2ff);
+      background: light-dark(#f3f6fa, #0d1421);
+      color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    main { max-width: 1280px; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem) 3rem; }
+    header { display: flex; gap: 1rem; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    a { color: var(--accent); }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.05em; line-height: 1.05; margin: .7rem 0 0; }
+    p { margin: .7rem 0; }
+    button, input, select {
+      font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+      border-radius: .45rem; min-height: 2.65rem; padding: .4rem .8rem;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { color: light-dark(#fff, #0d1421); background: var(--accent); border-color: var(--accent); }
+    button:disabled { opacity: .6; cursor: wait; }
+    .card, .table-frame, form { background: var(--surface); border: 1px solid var(--border); border-radius: .8rem; }
+    form { max-width: 32rem; padding: 1.3rem; }
+    form label { display: block; margin-bottom: .4rem; font-weight: 650; }
+    input { flex: 1; min-width: 10rem; }
+    .actions, .filters { display: flex; gap: .55rem; flex-wrap: wrap; align-items: center; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .7rem; margin-bottom: 1.5rem; }
+    .card { padding: .8rem 1rem; margin: 0; }
+    dt, small, #coverage, #status { color: var(--muted); }
+    dd { font-size: 1.6rem; font-weight: 650; margin: .2rem 0 0; font-variant-numeric: tabular-nums; }
+    .filters { margin-bottom: .65rem; gap: .8rem; }
+    .filters label { display: flex; gap: .4rem; align-items: center; }
+    #coverage { margin-left: auto; }
+    .table-frame { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: .7rem .8rem; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
+    th { font-size: .79rem; color: var(--muted); }
+    th:first-child, td:first-child, th.effort, td.effort { text-align: left; }
+    td:first-child { white-space: normal; min-width: 10.5rem; overflow-wrap: anywhere; font-weight: 650; }
+    tr:last-child td { border-bottom: none; }
+    td small { display: block; font-weight: 400; }
+    td meter { display: block; width: 100%; height: .4rem; margin-top: .2rem; }
+    footer { margin-top: 1rem; color: var(--muted); font-size: .86rem; }
+  </style>
+  <script src="/management/usage.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <a href="/management.html">← Management</a>
+        <h1>Model usage</h1>
+      </div>
+      <div id="actions" class="actions" hidden>
+        <button id="refresh" type="button">Refresh</button>
+        <button id="lock" type="button">Lock</button>
+      </div>
+    </header>
+    <form id="unlock">
+      <label for="key">Management key</label>
+      <div class="actions">
+        <input id="key" type="password" autocomplete="off" required>
+        <button class="primary" type="submit">View usage</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="dashboard" aria-label="Usage breakdown" hidden>
+      <dl class="metrics">
+        <div class="card"><dt>Model requests</dt><dd id="totalRequests"></dd></div>
+        <div class="card"><dt>Total tokens</dt><dd id="totalTokens"></dd></div>
+        <div class="card"><dt>API equivalent (USD)</dt><dd id="totalCost"></dd></div>
+      </dl>
+      <div class="filters">
+        <label>Group by
+          <select id="group">
+            <option value="model">Model</option>
+            <option value="effort">Model and reasoning effort</option>
+          </select>
+        </label>
+        <label>Sort by
+          <select id="sort">
+            <option value="total_tokens">Total tokens</option>
+            <option value="requests">Model requests</option>
+            <option value="estimated_usd">API equivalent</option>
+          </select>
+        </label>
+        <span id="coverage"></span>
+      </div>
+      <div class="table-frame" tabindex="0" role="region" aria-label="Model usage table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Model</th><th scope="col" id="effortHead" class="effort" hidden>Effort</th><th scope="col">Requests</th>
+              <th scope="col">Input</th><th scope="col">Cached input</th><th scope="col">Output</th>
+              <th scope="col">Reasoning</th><th scope="col">Total tokens</th><th scope="col">API equivalent (USD)</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <footer>
+        Estimates apply standard API token rates when each request is recorded. They exclude subscription fees,
+        tools, storage, and tier surcharges. Cached input is part of input, and reasoning is part of output.
+        <a href="https://developers.openai.com/api/docs/pricing" rel="noreferrer">OpenAI</a> ·
+        <a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="noreferrer">Anthropic</a> ·
+        <a href="https://ai.google.dev/gemini-api/docs/pricing" rel="noreferrer">Google</a>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
